@@ -1,5 +1,7 @@
 # waybar-hyprland-windows
 
+<img src="assets/banner.png" alt="waybar-hyprland-windows">
+
 Two ways to see and switch between your open windows from [Waybar](https://github.com/Alexays/Waybar) on Hyprland:
 
 - **App menu:** a dropdown listing every open window, grouped by workspace. Click one to jump to it.
