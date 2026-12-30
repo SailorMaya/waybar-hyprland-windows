@@ -1,0 +1,18 @@
+// Workspace buttons with the icons of the apps open on them.
+// Needs a recent Waybar with workspace-taskbar support (tested on 0.16).
+{
+    "hyprland/workspaces": {
+        "all-outputs": false,
+        // workspace-taskbar shows NOTHING unless {windows} is in the format
+        "format": "{name} {windows}",
+        "workspace-taskbar": {
+            "enable": true,
+            "format": "{icon}",
+            "icon-size": 16,
+            // Hyprland 0.57+ (Lua config):
+            "on-click-window": "hyprctl dispatch 'hl.dsp.focus({ window = \"address:{address}\" })'"
+            // Older Hyprland: use this line instead
+            // "on-click-window": "hyprctl dispatch focuswindow address:{address}"
+        }
+    }
+}

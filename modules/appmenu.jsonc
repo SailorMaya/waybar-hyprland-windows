@@ -1,0 +1,7 @@
+{
+    "custom/appmenu": {
+        "format": "󰀻",
+        "tooltip-format": "󰀻 Open applications",
+        "on-click": "$HOME/.config/waybar/hyprland-windows/app-menu.py"
+    }
+}
