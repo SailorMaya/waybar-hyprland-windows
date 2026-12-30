@@ -13,7 +13,7 @@ Two ways to see and switch between your open windows from [Waybar](https://githu
 
 ## App menu (`app-menu.py`)
 
-Click the 󰀻 icon in the bar to open a dropdown under the mouse. It shows:
+Click the app menu icon <img src="screenshots/appmenu-icon.png" height="18" alt="app menu icon"> in the bar (outlined in pink in the screenshot) to open a dropdown under the mouse. It shows:
 
 - every open window, grouped by workspace, with the monitor each workspace is on
 - each app's icon and name, taken from its `.desktop` file, with the window title underneath
@@ -34,7 +34,7 @@ One thing to know: `workspace-taskbar` shows nothing unless the workspace `forma
 
 - Waybar with `workspace-taskbar` support (tested on 0.16) and Hyprland
 - For the app menu: Python 3, PyGObject, GTK 4 and gtk4-layer-shell
-- A Nerd Font for the 󰀻 bar icon, or use any other icon or text you like
+- A [Nerd Font](https://www.nerdfonts.com/) for the bar icon. The default is `nf-md-apps` (U+F003B); you can set `format` in `appmenu.jsonc` to any other icon or text.
 
 Arch:
 
