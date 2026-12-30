@@ -11,8 +11,11 @@ import signal
 import subprocess
 import sys
 
-LAYER_SHELL_LIB = "/usr/lib/libgtk4-layer-shell.so"
-if LAYER_SHELL_LIB not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LAYER_SHELL_LIB):
+LAYER_SHELL_LIB = next((p for p in ("/usr/lib/libgtk4-layer-shell.so", "/usr/lib64/libgtk4-layer-shell.so",
+                                     "/usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so",
+                                     "/usr/lib/aarch64-linux-gnu/libgtk4-layer-shell.so")
+                        if os.path.exists(p)), None)
+if LAYER_SHELL_LIB and LAYER_SHELL_LIB not in os.environ.get("LD_PRELOAD", ""):
     # gtk4-layer-shell must be loaded before libwayland-client (required for Python)
     os.environ["LD_PRELOAD"] = (LAYER_SHELL_LIB + " " + os.environ.get("LD_PRELOAD", "")).strip()
     os.execv(sys.executable, [sys.executable] + sys.argv)
@@ -24,6 +27,12 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk4LayerShell", "1.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
+try:   # GLib 2.86+ moved DesktopAppInfo to GioUnix; the Gio name is deprecated
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix  # noqa: E402
+    DesktopAppInfo = GioUnix.DesktopAppInfo
+except (ValueError, ImportError):
+    DesktopAppInfo = Gio.DesktopAppInfo
 
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUNTIME, "waybar-app-menu.pid")
@@ -72,7 +81,7 @@ class Apps:
     def __init__(self):
         self.by_key = {}
         for info in Gio.AppInfo.get_all():
-            if not isinstance(info, Gio.DesktopAppInfo):
+            if not isinstance(info, DesktopAppInfo):
                 continue
             keys = [(info.get_id() or "").removesuffix(".desktop"),
                     info.get_startup_wm_class() or "",
@@ -101,8 +110,11 @@ def toggle_existing():
     """If the menu is already open, close it and exit (a second click closes)."""
     try:
         pid = int(open(PIDFILE).read().strip())
-        os.kill(pid, 0)
+        # only a real app-menu.py: a pidfile left behind by a crash may point at a reused pid
+        cmd = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
     except (OSError, ValueError):
+        return
+    if pid == os.getpid() or not any(a.endswith(b"app-menu.py") for a in cmd):
         return
     os.kill(pid, signal.SIGTERM)
     sys.exit(0)
